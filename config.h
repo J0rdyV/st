@@ -5,7 +5,11 @@
  *
  * font: see http://freedesktop.org/software/fontconfig/fontconfig-user.html
  */
-static char *font = "Cascadia Code:size=14:antialias=true:autohint=true";
+static char *font = "JetBrains Mono NL Medium:pixelsize=15:style=Medium,Regular:antialias=true:autohint=true";
+//static char *font = "Cascadia Code:style=SemiLight:size=12:antialias=true:autohint=true";
+//static char *font = "Terminus:size=14:antialias=true:autohint=true";
+//static char *font = "Terminus:pixelsize=20:antialias=true:autohint=true";
+
 static int borderpx = 2;
 
 /*
@@ -19,7 +23,7 @@ static int borderpx = 2;
 static char *shell = "/bin/sh";
 char *utmp = NULL;
 /* scroll program: to enable use a string like "scroll" */
-char *scroll = NULL;
+char *scroll = "scroll";
 char *stty_args = "stty raw pass8 nl -echo -iexten -cstopb 38400";
 
 /* identification sequence returned in DA and DECID */
@@ -53,8 +57,8 @@ int allowwindowops = 0;
  * near minlatency, but it waits longer for slow updates to avoid partial draw.
  * low minlatency will tear/flicker more, as it can "detect" idle too early.
  */
-static double minlatency = 8;
-static double maxlatency = 33;
+static double minlatency = 1;
+static double maxlatency = 15;
 
 /*
  * blinking timeout (set to 0 to disable blinking) for the terminal blinking
@@ -68,13 +72,43 @@ static unsigned int blinktimeout = 800;
 static unsigned int cursorthickness = 2;
 
 /*
+ * 1: render most of the lines/blocks characters without using the font for
+ *    perfect alignment between cells (U2500 - U259F except dashes/diagonals).
+ *    Bold affects lines thickness if boxdraw_bold is not 0. Italic is ignored.
+ * 0: disable (render all U25XX glyphs normally from the font).
+ */
+const int boxdraw = 1;
+const int boxdraw_bold = 1;
+
+/* braille (U28XX):  1: render as adjacent "pixels",  0: use font */
+const int boxdraw_braille = 1;
+
+/*
  * bell volume. It must be a value between -100 and 100. Use 0 for disabling
  * it
  */
 static int bellvolume = 0;
 
 /* default TERM value */
-char *termname = "st-256color";
+//char *termname = "st-256color";
+//char *termname = "xterm-color";
+char *termname = "xterm-256color";
+
+/*
+E558: Terminal entry not found in terminfo
+'st-256color' not known. Available builtin terminals are:
+    builtin_ansi
+    builtin_vt320
+    builtin_vt52
+    builtin_xterm
+    builtin_iris-ansi
+    builtin_pcansi
+    builtin_win32
+    builtin_amiga
+    builtin_dumb
+    builtin_debug
+defaulting to 'ansi'
+*/
 
 /*
  * spaces per tab
@@ -91,13 +125,13 @@ char *termname = "st-256color";
  *
  *	stty tabs
  */
-unsigned int tabspaces = 8;
+unsigned int tabspaces = 4;
 
 /* Terminal colors (16 first used in escape sequence) */
 static const char *colorname[] = {
 
   /* 8 normal colors */
-  [0] = "#32302f", /* normal: #282828 / hard: #1d2021 / soft: #32302f */
+  [0] = "#282828", /* normal: #282828 / hard: #1d2021 / soft: #32302f */
   [1] = "#cc241d", /* red     */
   [2] = "#98971a", /* green   */
   [3] = "#d79921", /* yellow  */
@@ -128,11 +162,11 @@ static const char *colorname[] = {
  */
 unsigned int defaultfg = 15;
 unsigned int defaultbg = 0;
-static unsigned int defaultcs = 15;
+unsigned int defaultcs = 15;
 static unsigned int defaultrcs = 257;
 
 /* bg opacity */
-float alpha = 0.8;
+float alpha = .9;
 
 /*
  * Default shape of cursor
@@ -147,8 +181,8 @@ static unsigned int cursorshape = 2;
  * Default columns and rows numbers
  */
 
-static unsigned int cols = 80;
-static unsigned int rows = 24;
+static unsigned int cols = 95;
+static unsigned int rows = 27;
 
 /*
  * Default colour and shape of the mouse cursor
